@@ -154,3 +154,15 @@ tr.click { cursor: pointer; } tr.click:hover, tr.sel { background: #eef4ec; }
 .install small { display: block; }
 .install .toolbar { width: 100%; margin: 0; }
 .install button:not(.primary) { background: #fff; color: inherit; border: 1px solid var(--line); }
+
+.switch { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 0; color: inherit; }
+.switch i { position: relative; width: 42px; height: 24px; border-radius: 12px; background: #b9bfb7; flex: none; transition: background .15s; }
+.switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+.switch[aria-checked="true"] i { background: var(--green); }
+.switch[aria-checked="true"] i::after { left: 21px; }
+.field-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.modal .field-switch button.switch { background: none; color: inherit; border: 0; }
+.gallery { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
+.gallery > span { flex: 1; min-width: 140px; }
+.gallery small { display: block; }
+a.button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 6px; background: var(--green); color: #fff; text-decoration: none; }

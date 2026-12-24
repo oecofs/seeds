@@ -3,7 +3,7 @@ import { shrinkPhoto } from './lib'
 
 export type Field = {
   key: string; label: string; required?: boolean
-  type?: 'text' | 'email' | 'date' | 'time' | 'month' | 'textarea' | 'checkbox' | 'select' | 'multi' | 'photo'
+  type?: 'text' | 'email' | 'date' | 'time' | 'month' | 'textarea' | 'checkbox' | 'switch' | 'select' | 'multi' | 'photo'
   options?: (string | [string, string])[]
 }
 type Values = Record<string, any>
@@ -16,6 +16,14 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         {children}
       </div>
     </div>
+  )
+}
+
+export function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} className="switch" onClick={() => onChange(!on)}>
+      <i aria-hidden="true" />{on ? 'Ligado' : 'Desligado'}
+    </button>
   )
 }
 
@@ -38,6 +46,8 @@ export function FormModal<T extends Values>({ title, fields, initial, onSave, on
           const label = f.label + (f.required ? ' *' : '')
           if (f.type === 'checkbox')
             return <label key={f.key} className="check"><input type="checkbox" checked={!!v[f.key]} onChange={(e) => set(f.key, e.target.checked)} />{label}</label>
+          if (f.type === 'switch')
+            return <div key={f.key} className="field-switch"><span>{f.label}</span><Switch label={f.label} on={!!v[f.key]} onChange={(on) => set(f.key, on)} /></div>
           if (f.type === 'photo')
             return (
               <label key={f.key}>{label}

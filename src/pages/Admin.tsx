@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApp, uid } from '../data/store'
-import { FormModal, type Field } from '../ui'
+import { FormModal, Switch, type Field } from '../ui'
 import { current, memberStage } from '../lib'
 import type { Church, User } from '../types'
 
@@ -54,8 +54,13 @@ export function Churches() {
     { key: 'name', label: 'Nome', required: true },
     { key: 'address', label: 'Endereço' },
     { key: 'eventHostId', label: 'Igreja Host (vazio = sede própria)', type: 'select', options: db.churches.filter((c) => c.id !== editing?.id).map((c) => [c.id, c.name]) },
-    { key: 'hasSquads', label: 'Esta igreja usa squads', type: 'checkbox' },
+    { key: 'hasSquads', label: 'Esta igreja usa squads', type: 'switch' },
   ]
+  // desligar só esconde: os squads continuam guardados
+  function toggleSquads(c: Church, on: boolean) {
+    if (!on && db.squads.some((q) => q.churchId === c.id) && !confirm(`Desligar os squads da ${c.name}? Nada é apagado: ao religar, tudo volta.`)) return
+    save('churches', { ...c, hasSquads: on })
+  }
   return (
     <>
       <h1>Gerenciar Igrejas</h1>
@@ -70,7 +75,7 @@ export function Churches() {
                 <td>{db.members.filter((m) => m.churchId === c.id && memberStage(m) === 'Equipe' && m.role === 'Líder').map((m) => m.name).join(', ') || '—'}</td>
                 <td>{db.seeds.filter((s) => s.churchId === c.id && current(s) === 'Seed').length}</td>
                 <td>{db.members.filter((m) => m.churchId === c.id && memberStage(m) === 'Equipe').length}</td>
-                <td>{c.hasSquads ? 'Sim' : 'Não'}</td>
+                <td><Switch label={`Squads na ${c.name}`} on={c.hasSquads} onChange={(on) => toggleSquads(c, on)} /></td>
                 <td>
                   <button className="ghost" onClick={() => setEditing(c)}>Editar</button>
                   <button className="danger" onClick={() => confirm(`Excluir ${c.name} e todos os registros dela?`) && remove('churches', c.id)}>Excluir</button>

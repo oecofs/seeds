@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useApp, uid } from '../data/store'
 import { Avatar, FormModal, type Field } from '../ui'
 import { emptySeed } from './People'
+import { Gallery } from './Gallery'
 import { br, memberChurchAt, momentAt, today } from '../lib'
 import type { Attendance, Event, Seed } from '../types'
 
@@ -66,7 +67,7 @@ export function Events() {
       )}
       {list.map((e) => (
         <Link key={e.id} className="card row" to={`/eventos/${e.id}`}>
-          <b>{br(e.date)} {e.time}</b><span>{e.title}<small>{db.churches.find((c) => c.id === e.churchId)?.name ?? 'Evento geral'}</small></span><span className="tag">{e.category}{e.hasSquad ? ' · Squad' : ''}</span>
+          <b>{br(e.date)} {e.time}</b><span>{e.title}<small>{db.churches.find((c) => c.id === e.churchId)?.name ?? 'Evento geral'}</small></span><span className="tag">{e.category}{e.hasSquad ? ' · Squad' : ''}{Object.keys(e.galleries ?? {}).some((c) => scope.has(c)) ? ' · Fotos' : ''}</span>
         </Link>
       ))}
       {!list.length && <p className="muted">Nenhum evento.</p>}
@@ -163,6 +164,7 @@ export function CheckIn() {
           <button className="danger" onClick={() => { if (confirm(`Excluir o evento "${event.title}"?`)) { remove('events', event.id); navigate('/eventos') } }}>Excluir</button>
         </div>
       )}
+      <Gallery event={event} churchIds={event.churchId ? [event.churchId] : [...churches]} />
       {/* atalhos para não rolar a lista inteira no celular */}
       <div className="toolbar jumps">
         {['Seeds', 'Visitantes', 'Equipe', ...(event.hasSquad ? ['Squads'] : [])].map((t) => (

@@ -23,6 +23,7 @@ export type Squad = { id: string; churchId: string; name: string } // líderes: 
 export type Event = {
   id: string; churchId: string // vazio = evento geral
   title: string; date: string; time: string; category: string; location: string; description: string; hasSquad: boolean
+  galleries?: Record<string, string> // link das fotos (Drive/OneDrive) por id da igreja
 }
 
 export type Attendance = {
