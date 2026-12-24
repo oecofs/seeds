@@ -163,11 +163,17 @@ export function CheckIn() {
           <button className="danger" onClick={() => { if (confirm(`Excluir o evento "${event.title}"?`)) { remove('events', event.id); navigate('/eventos') } }}>Excluir</button>
         </div>
       )}
+      {/* atalhos para não rolar a lista inteira no celular */}
+      <div className="toolbar jumps">
+        {['Seeds', 'Visitantes', 'Equipe', ...(event.hasSquad ? ['Squads'] : [])].map((t) => (
+          <button key={t} type="button" className="chip" onClick={() => document.getElementById(`sec-${t}`)?.scrollIntoView({ behavior: 'smooth' })}>{t}</button>
+        ))}
+      </div>
       <input aria-label="Buscar no check-in" placeholder="Buscar nome..." value={search} onChange={(e) => setSearch(e.target.value)} />
 
       {!event.churchId && <p className="card">Evento geral: cada igreja marca quem da sua lista foi.</p>}
       {groups.map((g) => (
-        <section className="card" key={g.title}>
+        <section className="card anchor" key={g.title} id={`sec-${g.title}`}>
           <h2>{g.title} ({g.people.filter((p) => find(p.id)?.present).length} presentes)</h2>
           {g.people.map((p) => {
             const a = find(p.id)
@@ -193,7 +199,7 @@ export function CheckIn() {
 
       {event.hasSquad && (
         <>
-          <h2>Squads</h2>
+          <h2 id="sec-Squads" className="anchor">Squads</h2>
           {squadRows.map(({ q, people, leaders }) => (
             <section className="card" key={q.id}>
               <h2>{q.name} ({people.filter((p) => find(p.id)?.squadPresent).length} de {people.length} Seeds)</h2>
