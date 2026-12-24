@@ -32,7 +32,7 @@ export function Reports() {
     const churches = e.churchId ? withHosted(e.churchId).filter((c) => c === e.churchId || came.has(c)) : []
     const expected = db.seeds.filter((p) => { const h = momentAt(p, e.date); return h?.stage === 'Seed' && churches.includes(h.churchId) }).length
     const teamExpected = db.members.filter((m) => churches.includes(memberChurchAt(m, e.date) ?? '')).length
-    return { e, list, present: present.length, seeds, team, visitors: present.filter((a) => a.visitor), squad: present.filter((a) => a.squadPresent), expected, teamExpected }
+    return { e, list, present: present.length, seeds, team, visitors: present.filter((a) => a.visitor), squad: e.hasSquad ? present.filter((a) => a.squadId) : [], expected, teamExpected }
   }
   const all = events.map(summary)
   const avg = (ns: number[]) => (ns.length ? (ns.reduce((a, b) => a + b, 0) / ns.length).toFixed(1) : '—')
@@ -82,7 +82,7 @@ export function Reports() {
       // quem estava no squad naquele dia; sem registro de presença, vale o squad atual
       expected += db.seeds.filter((p) => {
         const a = r.list.find((x) => x.personId === p.id)
-        return a ? a.squadId === q.id && !a.visitor : p.squadId === q.id && momentAt(p, r.e.date)?.stage === 'Seed'
+        return a ? (a.squadId || p.squadId) === q.id && !a.visitor : p.squadId === q.id && momentAt(p, r.e.date)?.stage === 'Seed'
       }).length
       went += r.squad.filter((a) => a.type === 'seed' && a.squadId === q.id).length
     }

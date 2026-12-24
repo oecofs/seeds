@@ -72,7 +72,7 @@ export function fakeData(): DB {
   const attendances: Attendance[] = events.filter((e) => e.date < day(0)).flatMap((e, n) => {
     const row = (type: 'seed' | 'team', personId: string, visitor: boolean, squadId: string, i: number): Attendance => ({
       id: `${e.id}-${personId}`, eventId: e.id, type, personId, present: true, visitor,
-      squadId, squadPresent: e.hasSquad && !!squadId && (i + n) % 5 !== 0, isParticipant: false, talentDetails: '',
+      squadId, isParticipant: false, talentDetails: '',
     })
     const teens = seeds.flatMap((s, i) => {
       const step = [...s.history].reverse().find((h) => h.date <= e.date)

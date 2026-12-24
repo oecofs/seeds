@@ -87,7 +87,7 @@ export function Profile() {
           <thead><tr><th>Data</th><th>Evento</th><th>Como</th><th>Squad</th></tr></thead>
           <tbody>
             {presences.map(({ a, e }) => (
-              <tr key={a.id}><td>{br(e.date)}</td><td><Link to={`/eventos/${e.id}`}>{e.title}</Link></td><td>{a.visitor ? 'Visitante' : 'Seed'}</td><td>{e.hasSquad ? (a.squadPresent ? 'Participou' : 'Não') : '—'}</td></tr>
+              <tr key={a.id}><td>{br(e.date)}</td><td><Link to={`/eventos/${e.id}`}>{e.title}</Link></td><td>{a.visitor ? 'Visitante' : 'Seed'}</td><td>{e.hasSquad ? (a.present && a.squadId ? 'Participou' : 'Não') : '—'}</td></tr>
             ))}
           </tbody>
         </table>
@@ -171,7 +171,7 @@ export function MemberProfile() {
           <thead><tr><th>Data</th><th>Evento</th><th>Squad</th></tr></thead>
           <tbody>
             {presences.map(({ a, e }) => (
-              <tr key={a.id}><td>{br(e.date)}</td><td><Link to={`/eventos/${e.id}`}>{e.title}</Link></td><td>{e.hasSquad && a.squadId ? (a.squadPresent ? 'Participou' : 'Não') : '—'}</td></tr>
+              <tr key={a.id}><td>{br(e.date)}</td><td><Link to={`/eventos/${e.id}`}>{e.title}</Link></td><td>{e.hasSquad && a.squadId ? (a.present ? 'Participou' : 'Não') : '—'}</td></tr>
             ))}
           </tbody>
         </table>

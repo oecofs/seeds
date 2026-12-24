@@ -105,11 +105,14 @@ export function CheckIn() {
     const squadId = (type === 'team' ? db.members.find((x) => x.id === personId)?.squadId : p?.squadId) ?? ''
     return {
       id: uid(), eventId: event.id, type, personId, present: false, visitor: !!p && stageThen(p) === 'Visitante',
-      squadId, squadPresent: false, isParticipant: false, talentDetails: '',
+      squadId, isParticipant: false, talentDetails: '',
     }
   }
-  const change = (type: Attendance['type'], personId: string, patch: Partial<Attendance>) =>
-    save('attendances', { ...(find(personId) ?? blank(type, personId)), ...patch })
+  // a presença no evento já vale para o squad da pessoa
+  const change = (type: Attendance['type'], personId: string, patch: Partial<Attendance>) => {
+    const row = { ...(find(personId) ?? blank(type, personId)), ...patch }
+    save('attendances', { ...row, squadId: row.squadId || blank(type, personId).squadId })
+  }
 
   const teens = db.seeds.filter((p) => find(p.id) || (inEvent(p) && stageThen(p) === 'Seed'))
     .filter((p) => scope.has(p.churchId) && (event.churchId || churches.has(p.churchId)) && match(p.name) && !find(p.id)?.visitor)
@@ -147,9 +150,9 @@ export function CheckIn() {
     q,
     people: db.seeds.filter((p) => {
       const a = find(p.id)
-      return a ? a.squadId === q.id && match(p.name) : p.squadId === q.id && stageThen(p) === 'Seed' && match(p.name)
+      return (a?.squadId || p.squadId) === q.id && (!!a || stageThen(p) === 'Seed') && match(p.name)
     }),
-    leaders: db.members.filter((m) => (find(m.id)?.squadId ?? m.squadId) === q.id && match(m.name)),
+    leaders: db.members.filter((m) => (find(m.id)?.squadId || m.squadId) === q.id && match(m.name)),
   }))
 
   return (
@@ -181,7 +184,7 @@ export function CheckIn() {
             const a = find(p.id)
             return (
               <div className="person" key={p.id}>
-                <label className="check"><input type="checkbox" checked={!!a?.present} onChange={(e) => change(g.type, p.id, { present: e.target.checked, ...(e.target.checked ? {} : { squadPresent: false }) })} />
+                <label className="check"><input type="checkbox" checked={!!a?.present} onChange={(e) => change(g.type, p.id, { present: e.target.checked })} />
                   <Avatar name={p.name} photo={p.photo} />{p.name}{!event.churchId && <small>{db.churches.find((c) => c.id === p.churchId)?.name}</small>}</label>
                 <Link to={g.type === 'seed' ? `/pessoas/${p.id}` : `/equipe/${p.id}`}>Histórico</Link>
                 {talent && <label className="check"><input type="checkbox" checked={!!a?.isParticipant} onChange={(e) => change(g.type, p.id, { isParticipant: e.target.checked })} />Vai se apresentar</label>}
@@ -202,21 +205,22 @@ export function CheckIn() {
       {event.hasSquad && (
         <>
           <h2 id="sec-Squads" className="anchor">Squads</h2>
+          <p className="muted">Quem está presente no evento já conta no squad.</p>
           {squadRows.map(({ q, people, leaders }) => (
             <section className="card" key={q.id}>
-              <h2>{q.name} ({people.filter((p) => find(p.id)?.squadPresent).length} de {people.length} Seeds)</h2>
+              <h2>{q.name} ({people.filter((p) => find(p.id)?.present).length} de {people.length} Seeds)</h2>
               {people.map((p) => (
                 <div className="person" key={p.id}>
-                  <label className="check"><input type="checkbox" checked={!!find(p.id)?.squadPresent}
-                    onChange={(e) => change('seed', p.id, { squadPresent: e.target.checked, ...(e.target.checked ? { present: true, squadId: q.id } : {}) })} />{p.name}</label>
+                  <label className="check"><input type="checkbox" checked={!!find(p.id)?.present}
+                    onChange={(e) => change('seed', p.id, { present: e.target.checked })} />{p.name}</label>
                 </div>
               ))}
               {!people.length && <p className="muted">Nenhum Seed neste squad.</p>}
               {leaders.length > 0 && <p><b>Líderes</b></p>}
               {leaders.map((m) => (
                 <div className="person" key={m.id}>
-                  <label className="check"><input type="checkbox" checked={!!find(m.id)?.squadPresent}
-                    onChange={(e) => change('team', m.id, { squadPresent: e.target.checked, ...(e.target.checked ? { present: true, squadId: q.id } : {}) })} />{m.name}</label>
+                  <label className="check"><input type="checkbox" checked={!!find(m.id)?.present}
+                    onChange={(e) => change('team', m.id, { present: e.target.checked })} />{m.name}</label>
                 </div>
               ))}
             </section>

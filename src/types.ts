@@ -29,7 +29,7 @@ export type Event = {
 export type Attendance = {
   id: string; eventId: string; type: 'seed' | 'team'; personId: string; present: boolean
   visitor: boolean // era visitante no dia do evento
-  squadId: string; squadPresent: boolean // squad em que estava no dia
+  squadId: string // squad em que estava no dia
   isParticipant: boolean; talentDetails: string
 }
 
